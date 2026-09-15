@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Eat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #d63031; --dark: #2d3436; --white: #ffffff; --bg: #f8f9fa; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); margin: 0; padding-top: 80px; }
+
+        /* ---- DELIVERY POPUP NOTIFICATION ---- */
+        #delivery-popup {
+            display: none;
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            z-index: 9999;
+            background: white;
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            padding: 20px 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            max-width: 320px;
+            animation: slideIn 0.4s ease;
+        }
+        #delivery-popup.show { display: block; }
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+        #delivery-popup h4 { margin: 0 0 8px; color: var(--primary); font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        #delivery-popup p  { margin: 4px 0; font-size: 0.88rem; color: #444; }
+        #popup-close {
+            margin-top: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            width: auto;
+            letter-spacing: 1px;
+        }
+        .popup-ring {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: block;
+            animation: ring 0.6s infinite alternate;
+        }
+        @keyframes ring { from { transform: rotate(-15deg); } to { transform: rotate(15deg); } }
+
+        /* ---- SIGNUP ---- */
+        .signup-container {
+            display: flex;
+            background: white;
+            max-width: 900px;
+            margin: -60px auto 60px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            border-top: 5px solid var(--primary);
+        }
+        .signup-image {
+            flex: 1;
+            background: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=800&auto=format&fit=crop') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 30px;
+            color: white;
+            position: relative;
+        }
+        .signup-image::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        }
+        .signup-image h2 { position: relative; z-index: 2; margin: 0; font-size: 1.8rem; }
+        .signup-image p  { position: relative; z-index: 2; margin-bottom: 10px; font-weight: 300; opacity: 0.9; }
+        .signup-form { flex: 1.2; padding: 40px; background: white; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full-width { grid-column: span 2; }
+        .signup-form h3 { color: var(--primary); margin-top: 0; margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 1px; }
+        .signup-form label { font-size: 0.75rem; font-weight: 600; color: #666; text-transform: uppercase; }
+        .signup-form input, .signup-form select { padding: 10px; margin: 5px 0 15px 0; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem; transition: 0.3s; }
+        .signup-form input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 5px rgba(214,48,49,0.2); }
+        .signup-form .submit-btn { margin-top: 10px; letter-spacing: 1px; }
+        .login-link { display: block; text-align: center; margin-top: 15px; font-size: 0.85rem; color: #888; }
+        .login-link span { color: var(--primary); font-weight: 600; cursor: pointer; }
+
+        
+        #menu-list .list-item { background: #fff; margin-bottom: 8px; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.3s; border-left: 4px solid transparent; }
+        #menu-list .list-item:hover { border-left: 4px solid var(--primary); background: #fffafa; }
+
+        /* ---- PAYMENT ---- */
+        .payment-opt label { border: 2px solid #eee; font-weight: 600; border-radius: 6px; padding: 15px !important; transition: 0.3s; }
+        .payment-opt input:checked + label { background: var(--primary) !important; border-color: var(--primary) !important; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(214,48,49,0.2); }
+
+        /* ---- NAV ---- */
+        nav { background: var(--white); height: 80px; padding: 0 8%; display: flex; justify-content: space-between; align-items: center; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; border-bottom: 3px solid var(--primary); }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-transform: uppercase; cursor: pointer; }
+        .nav-links { display: flex; gap: 15px; }
+        .nav-btn { cursor: pointer; font-weight: 600; padding: 8px 15px; border: 2px solid var(--primary); color: var(--primary); font-size: 0.8rem; border-radius: 20px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s; }
+        .nav-btn:hover { background: var(--primary); color: white; }
+        .nav-btn.staff-btn { border-color: #00b894; color: #00b894; }
+        .nav-btn.staff-btn:hover { background: #00b894; color: white; }
+
+        /* ---- HERO ---- */
+        .hero { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://miro.medium.com/1*q2MgVJFLS1DXRUke8uFaGQ.jpeg'); background-size: cover; background-position: center; height: 400px; display: flex; justify-content: center; align-items: center; color: white; text-align: center; }
+        .hero h1 { font-size: 3rem; text-transform: uppercase; letter-spacing: 4px; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
+
+        .container { max-width: 1100px; margin: -40px auto 60px; padding: 0 20px; position: relative; }
+        .card { background: var(--white); padding: 35px; border-top: 5px solid var(--primary); margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .hidden { display: none; }
+
+        /* ---- RESTAURANT GRID ---- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        .grid-item { background: white; border: 1px solid #eee; overflow: hidden; transition: transform 0.4s ease; cursor: pointer; }
+        .grid-item:hover { transform: scale(1.04); border-color: var(--primary); box-shadow: 0 10px 25px rgba(214,48,49,0.1); }
+        .res-img { width: 100%; height: 180px; object-fit: cover; }
+
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; box-sizing: border-box; }
+        button { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: var(--primary); color: white; padding: 10px; }
+        td { padding: 10px; border-bottom: 1px solid #eee; text-align: center; }
+
+        .pay-mode { display: flex; gap: 10px; margin: 15px 0; }
+        .pay-mode label { flex: 1; padding: 10px; border: 1px solid #ddd; text-align: center; cursor: pointer; }
+        .pay-mode input:checked + label { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* ---- STAFF DASHBOARD ---- */
+        #sec-staff-dash { border-top-color: #00b894; }
+        #sec-staff-dash h2 { color: #00b894; }
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-Pending   { background: #fff3cd; color: #856404; }
+        .status-Confirmed { background: #d1ecf1; color: #0c5460; }
+        .status-Delivered { background: #d4edda; color: #155724; }
+        .status-Arriving  { background: #fde8d8; color: #7d3400; }
+        .status-Arrived   { background: #e2f0fb; color: #124577; }
+        .status-Cancelled { background: #f8d7da; color: #721c24; }
+
+        .stat-box { flex: 1; border: 1px solid #ddd; padding: 20px; text-align: center; border-radius: 6px; }
+        .stat-box small { display: block; color: #888; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-box h1 { margin: 8px 0 0; color: #00b894; font-size: 2rem; }
+
+        #staff-refresh-btn { background: #00b894; width: auto; padding: 10px 25px; border-radius: 4px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+<!-- DELIVERY NOTIFICATION POPUP -->
+<div id="delivery-popup">
+    <span class="popup-ring">🔔</span>
+    <h4>New Delivery Assigned!</h4>
+    <p id="popup-order-id"></p>
+    <p id="popup-hostel"></p>
+    <p id="popup-amount"></p>
+    <p id="popup-time" style="color:#aaa; font-size:0.78rem;"></p>
+    <button id="popup-close" onclick="closePopup()">Got it ✓</button>
+</div>
+
+<nav>
+    <div class="logo" onclick="location.reload()">CAMPUS EAT</div>
+    <div class="nav-links">
+        <div class="nav-btn" onclick="showSection('sec-admin-login')">Admin Login</div>
+        <div class="nav-btn staff-btn" onclick="showSection('sec-staff-login')">
+            🛵 Staff Login
+        </div>
+        <div class="nav-btn" onclick="showSection('sec-login')" id="student-name">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            Student Login
+        </div>
+    </div>
+</nav>
+
+<div class="hero"><h1>Campus Dining</h1></div>
+
+<!-- SIGNUP -->
+<div id="sec-signup" class="signup-container">
+    <div class="signup-image">
+        <p>Freshly Cooked</p>
+        <h2>Campus Favorites</h2>
+    </div>
+    <div class="signup-form">
+        <h3>New Student Register</h3>
+        <div class="form-grid">
+            <div>
+                <label>Roll Number</label>
+                <input id="s_id" type="number" placeholder="1,2...">
+            </div>
+            <div>
+                <label>Full Name</label>
+                <input id="s_name" placeholder="xyz">
+            </div>
+            <div class="full-width">
+                <label>College Email</label>
+                <input id="s_email" type="email" placeholder="abc@gmail.com">
+            </div>
+            <div>
+                <label>Phone Number</label>
+                <input id="s_phone" placeholder="+91...">
+            </div>
+            <div>
+                <label>Hostel Block</label>
+                <select id="s_hostel">
+                    <option value="Hostel A">Hostel A</option>
+                    <option value="Hostel B">Hostel B</option>
+                    <option value="Hostel C">Hostel C</option>
+                    <option value="Hostel D">Hostel D</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="signup()" class="submit-btn">Create Account</button>
+        <div class="login-link">
+            Already have an account? <span onclick="showSection('sec-login')">Login here</span>
+        </div>
+    </div>
+</div>
+
+<!-- STUDENT LOGIN -->
+<div id="sec-login" class="card hidden">
+    <h2 style="color:var(--primary)">Student Login</h2>
+    <input id="l_email" placeholder="Enter Registered Email">
+    <button onclick="login()">Enter Food Court</button>
+</div>
+
+<!-- RESTAURANTS -->
+<div id="sec-res" class="hidden">
+    <div class="grid" id="res-list"></div>
+</div>
+
+<!-- MENU -->
+<div id="sec-menu" class="card hidden">
+    <h2 id="res-title" style="color:var(--primary)">MENU</h2>
+    <div id="menu-list"></div>
+    <hr>
+    <h3>Payment Mode</h3>
+    <div class="pay-mode">
+        <input type="radio" name="pay" id="p1" value="Online" class="hidden" checked><label for="p1">Online</label>
+        <input type="radio" name="pay" id="p2" value="Cash" class="hidden"><label for="p2">Cash</label>
+    </div>
+    <div style="text-align: right;">
+        <h2>Total: ₹<span id="total">0</span></h2>
+        <button onclick="placeOrder()" style="width:auto; padding:15px 60px;">Place Order</button>
+    </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="sec-admin-login" class="card hidden">
+    <h2 style="color:var(--primary)">Admin Portal</h2>
+    <input id="admin-pass" type="password" placeholder="Admin Secret Key">
+    <button onclick="adminLogin()">Access Analytics</button>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="sec-admin-dash" class="card hidden">
+    <h2 style="color:var(--primary)">Dashboard Analytics</h2>
+    <div style="display:flex; gap:20px; margin-bottom:20px;">
+        <div style="flex:1; border:1px solid #ddd; padding:20px; text-align:center;">
+            <small>TOTAL REVENUE</small><h1 id="stat-revenue" style="color:var(--primary)">₹0</h1>
+        </div>
+        <div style="flex:1; border:1px solid #ddd; padding:20px; text-align:center;">
+            <small>TOTAL ORDERS</small><h1 id="stat-orders" style="color:var(--primary)">0</h1>
+        </div>
+    </div>
+    <h3>Transaction Log</h3>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead><tr><th>ID</th><th>Student</th><th>Restaurant</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody id="admin-order-list"></tbody>
+        </table>
+    </div>
+    <button onclick="location.reload()" style="background:#747d8c; margin-top:30px;">Log Out</button>
+</div>
+
+<!-- ======================= STAFF LOGIN ======================= -->
+<div id="sec-staff-login" class="card hidden" style="border-top-color:#00b894; max-width:500px; margin: 20px auto;">
+    <h2 style="color:#00b894">🛵 Delivery Staff Login</h2>
+    <p style="color:#666; font-size:0.9rem; margin-top:0;">Enter your Delivery ID to access your assigned orders.</p>
+    <label style="font-size:0.8rem; color:#888; font-weight:600;">DELIVERY ID</label>
+    <input id="staff_id" type="number" placeholder="e.g. 301, 302...">
+    <button onclick="staffLogin()" style="background:#00b894; margin-top:5px;">Login as Staff</button>
+</div>
+
+<!-- ======================= STAFF DASHBOARD ======================= -->
+<div id="sec-staff-dash" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+            <h2 style="color:#00b894; margin:0;">🛵 Staff Dashboard</h2>
+            <p id="staff-welcome" style="margin:5px 0 0; color:#666; font-size:0.9rem;"></p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button id="staff-refresh-btn" onclick="loadStaffOrders()">🔄 Refresh</button>
+            <button onclick="staffLogout()" style="background:#747d8c; width:auto; padding:10px 20px; border-radius:4px; font-size:0.85rem;">Logout</button>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:20px; margin: 25px 0 20px;">
+        <div class="stat-box">
+            <small>Total Assigned</small>
+            <h1 id="staff-stat-total">0</h1>
+        </div>
+        <div class="stat-box">
+            <small>Delivered</small>
+            <h1 id="staff-stat-delivered" style="color:#00b894;">0</h1>
+        </div>
+        <div class="stat-box">
+            <small>Pending / Active</small>
+            <h1 id="staff-stat-pending" style="color:#e17055;">0</h1>
+        </div>
+    </div>
+
+    <h3>Your Assigned Deliveries</h3>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Student</th>
+                    <th>Hostel</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="staff-order-list"></tbody>
+        </table>
+    </div>
+
+    <p id="staff-no-orders" style="text-align:center; color:#aaa; display:none; padding:30px;">No deliveries assigned yet. Check back soon!</p>
+</div>
+
+<script>
+    let user = null, currentRid = null, cart = [], staffUser = null;
+    let pollingInterval = null;
+    let knownOrderIds = new Set();
+
+    const resImages = {
+        101: "data:image/jpeg;base64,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",
+        102: "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=500",
+        103: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500",
+        104: "https://media.mbu.asia/wp-content/uploads/2024/06/1-7.jpg",
+        105: "https://www.srcas.ac.in/wp-content/uploads/2024/08/cafe1.png",
+        106: "https://home.iitd.ac.in/images/for-faculty/can.jpg",
+        107: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT96RUBSu9bMNkZENcX3eOLAUhA3TkdaCqoaw&s",
+        108: "https://cochincollege.edu.in/wp-content/uploads/2024/05/WhatsApp-Image-2024-05-10-at-8.55.42-AM-scaled.jpeg",
+        109: "https://annamacharyauniversity.edu.in/wp-content/uploads/2024/09/cafeteria-3.jpg",
+        110: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdQxHOsxgbRGsDU1icbRii8QitGJs2PivUPA&s"
+    };
+
+    function showSection(id) {
+        document.querySelectorAll('.card, #sec-res, #sec-signup, #sec-admin-dash, #sec-admin-login, #sec-staff-login, #sec-staff-dash').forEach(c => c.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    // ---- STUDENT ----
+    async function signup() {
+        const data = { student_id: document.getElementById('s_id').value, Name: document.getElementById('s_name').value, Email: document.getElementById('s_email').value, Phone_No: document.getElementById('s_phone').value, Hostel_Name: document.getElementById('s_hostel').value };
+        const res = await fetch("http://localhost:3000/signup", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data) });
+        if (res.ok) { alert("Registration Success!"); showSection('sec-login'); } else alert("Signup Failed (Check ID)");
+    }
+
+    async function login() {
+        const res = await fetch("http://localhost:3000/login", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ email: document.getElementById('l_email').value }) });
+        if (res.ok) { user = await res.json(); document.getElementById('student-name').innerText = user.Name.toUpperCase(); showSection('sec-res'); loadRestaurants(); }
+        else alert("Email not found. Please sign up first.");
+    }
+
+    async function loadRestaurants() {
+        const res = await fetch("http://localhost:3000/restaurants");
+        const data = await res.json();
+        const div = document.getElementById('res-list'); div.innerHTML = "";
+        data.forEach(r => {
+            const img = resImages[r.restaurant_id] || resImages.default;
+            div.innerHTML += `<div class="grid-item" onclick="loadMenu(${r.restaurant_id}, '${r.Restaurant_Name}')"><img src="${img}" class="res-img"><div style="padding:15px"><h3>${r.Restaurant_Name}</h3><p>${r.Address}</p></div></div>`;
+        });
+    }
+
+    async function loadMenu(rid, name) {
+        currentRid = rid; document.getElementById('res-title').innerText = name; showSection('sec-menu');
+        const mRes = await fetch(`http://localhost:3000/menu/${rid}`);
+        const mData = await mRes.json();
+        const mDiv = document.getElementById('menu-list'); mDiv.innerHTML = "";
+        mData.forEach(i => { mDiv.innerHTML += `<div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee"><span><b>${i.Item_Name}</b> - ₹${i.Price}</span><button onclick='addToCart(${JSON.stringify(i)})' style="width:auto; padding:5px 15px">ADD</button></div>`; });
+    }
+
+    function addToCart(i) { cart.push(i); document.getElementById('total').innerText = cart.reduce((s, x) => s + Number(x.Price), 0); }
+
+    async function placeOrder() {
+        if (cart.length === 0) return alert("Empty cart!");
+        const orderData = { order_id: Math.floor(Math.random() * 90000) + 10000, total: document.getElementById('total').innerText, student_id: user.student_id, restaurant_id: currentRid };
+        const res = await fetch("http://localhost:3000/order", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(orderData) });
+        if (res.ok) {
+            const dRes = await fetch(`http://localhost:3000/delivery/${currentRid}`);
+            const dData = await dRes.json();
+            const pay = document.querySelector('input[name="pay"]:checked').value;
+            alert(`🎉 Success! Paid via ${pay}. Rider ${dData.Name} is delivering to ${user.Hostel_Name}.`);
+            cart = []; document.getElementById('total').innerText = "0"; showSection('sec-res');
+        }
+    }
+
+    // ---- ADMIN ----
+    function adminLogin() {
+        if (document.getElementById('admin-pass').value === "admin123") { showSection('sec-admin-dash'); loadAdminData(); }
+        else alert("Access Denied");
+    }
+
+    async function loadAdminData() {
+        const sRes = await fetch("http://localhost:3000/admin/stats");
+        const stats = await sRes.json();
+        document.getElementById('stat-revenue').innerText = `₹${stats.Revenue}`;
+        document.getElementById('stat-orders').innerText = stats.TotalOrders;
+        const oRes = await fetch("http://localhost:3000/admin/orders");
+        const orders = await oRes.json();
+        const list = document.getElementById('admin-order-list'); list.innerHTML = "";
+        orders.forEach(o => {
+            list.innerHTML += `<tr><td>${o.order_id}</td><td>${o.Student}</td><td>${o.Restaurant_Name}</td><td>₹${o.Total_Amount}</td><td>${new Date(o.Order_date).toLocaleDateString()}</td></tr>`;
+        });
+    }
+
+    // ---- STAFF ----
+    async function staffLogin() {
+        const sid = document.getElementById('staff_id').value.trim();
+        if (!sid) return alert("Please enter your Delivery ID");
+        try {
+            const res = await fetch(`http://localhost:3000/staff/login/${sid}`);
+            if (res.ok) {
+                staffUser = await res.json();
+                document.getElementById('staff-welcome').innerText = `Welcome, ${staffUser.Name} 👋  |  Area: ${staffUser.Delivery_area}  |  Restaurant: ${staffUser.Restaurant_Name}`;
+                showSection('sec-staff-dash');
+                await loadStaffOrders();
+                startPolling();
+            } else {
+                alert("Delivery ID not found. Please check and try again.");
+            }
+        } catch (e) {
+            alert("Could not connect to server. Make sure server.js is running.");
+        }
+    }
+
+    async function loadStaffOrders() {
+        if (!staffUser) return;
+        try {
+            const res = await fetch(`http://localhost:3000/staff/orders/${staffUser.delivery_id}`);
+            const orders = await res.json();
+            const tbody = document.getElementById('staff-order-list');
+            const noMsg = document.getElementById('staff-no-orders');
+
+            // check for NEW orders (popup notification)
+            orders.forEach(o => {
+                if (!knownOrderIds.has(o.order_id)) {
+                    if (knownOrderIds.size > 0) {
+                        // it's genuinely new (not first load)
+                        showDeliveryPopup(o);
+                    }
+                    knownOrderIds.add(o.order_id);
+                }
+            });
+
+            // stats
+            const delivered = orders.filter(o => o.Order_status === 'Delivered').length;
+            const pending   = orders.filter(o => o.Order_status !== 'Delivered').length;
+            document.getElementById('staff-stat-total').innerText     = orders.length;
+            document.getElementById('staff-stat-delivered').innerText = delivered;
+            document.getElementById('staff-stat-pending').innerText   = pending;
+
+            if (orders.length === 0) {
+                tbody.innerHTML = "";
+                noMsg.style.display = "block";
+                return;
+            }
+            noMsg.style.display = "none";
+            tbody.innerHTML = "";
+            orders.forEach(o => {
+                const badge = `<span class="status-badge status-${o.Order_status}">${o.Order_status}</span>`;
+                const canMark = (o.Order_status !== 'Delivered' && o.Order_status !== 'Cancelled');
+                const btn = canMark
+                    ? `<button onclick="markDelivered(${o.order_id})" style="width:auto; padding:6px 14px; font-size:0.78rem; background:#00b894; border-radius:4px;">Mark Delivered</button>`
+                    : `<span style="color:#aaa; font-size:0.8rem;">—</span>`;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${o.order_id}</td>
+                        <td>${o.Student_Name}</td>
+                        <td><b>${o.Hostel_Name}</b></td>
+                        <td>₹${o.Total_Amount}</td>
+                        <td>${new Date(o.Order_date).toLocaleDateString()}</td>
+                        <td>${badge}</td>
+                        <td>${btn}</td>
+                    </tr>`;
+            });
+        } catch (e) {
+            console.error("Failed to load staff orders", e);
+        }
+    }
+
+    async function markDelivered(orderId) {
+        try {
+            const res = await fetch(`http://localhost:3000/staff/deliver/${orderId}`, { method: "PUT" });
+            if (res.ok) { loadStaffOrders(); }
+            else alert("Could not update order status.");
+        } catch (e) {
+            alert("Server error.");
+        }
+    }
+
+    function staffLogout() {
+        staffUser = null;
+        knownOrderIds = new Set();
+        stopPolling();
+        location.reload();
+    }
+
+    // ---- POPUP ----
+    function showDeliveryPopup(order) {
+        document.getElementById('popup-order-id').innerText = `📦 Order #${order.order_id}`;
+        document.getElementById('popup-hostel').innerText   = `📍 Deliver to: ${order.Hostel_Name}`;
+        document.getElementById('popup-amount').innerText   = `💵 Amount: ₹${order.Total_Amount}`;
+        document.getElementById('popup-time').innerText     = ` ${new Date().toLocaleTimeString()}`;
+        const popup = document.getElementById('delivery-popup');
+        popup.classList.add('show');
+        popup.style.display = 'block';
+    }
+
+    function closePopup() {
+        const popup = document.getElementById('delivery-popup');
+        popup.style.display = 'none';
+        popup.classList.remove('show');
+    }
+
+    // ---- POLLING (check for new orders every 15s) ----
+    function startPolling() {
+        pollingInterval = setInterval(loadStaffOrders, 15000);
+    }
+    function stopPolling() {
+        if (pollingInterval) clearInterval(pollingInterval);
+    }
+</script>
+</body>
+</html>
